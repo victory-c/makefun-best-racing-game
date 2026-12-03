@@ -34,4 +34,30 @@ test('pause, reverse, brake, reset and boost',()=>{
   for(let i=0;i<8;i++)stepRace(r,{...neutral,brake:true},1/120);assert(Math.hypot(r.player.vx,r.player.vy)<speed);
   resetCar(r);assert.equal(r.player.vx,0);assert.equal(r.player.vy,0);assert(nearest(r.track,r.player.x,r.player.y).distance<.01);
 });
+test('countdown holds grid; reverse does not create forward progress',()=>{
+  const r=makeRace(createTrack());const x=r.player.x,y=r.player.y;
+  for(let i=0;i<300;i++)stepRace(r,{...neutral,gas:true},1/120);
+  assert.equal(r.player.x,x);assert.equal(r.player.y,y);assert.equal(r.elapsed,0);
+  r.state='racing';r.cars=r.cars.slice(0,1);const progress=r.player.progress;
+  for(let i=0;i<90;i++)stepRace(r,{...neutral,brake:true},1/120);
+  assert(r.player.progress<progress);assert.equal(r.player.lap,0);
+});
+test('handbrake produces sustained slip, then banks boost',()=>{
+  const r=makeRace(createTrack());r.state='racing';r.cars=r.cars.slice(0,1);
+  const c=r.player,p=atDistance(r.track,250);Object.assign(c,{x:p.x,y:p.y,angle:p.angle,s:p.s,unwrapped:250,progress:250,vx:Math.cos(p.angle)*145,vy:Math.sin(p.angle)*145,boost:0});
+  let maxSlip=0;
+  for(let i=0;i<55;i++){stepRace(r,{...neutral,gas:true,steer:.45,slide:true},1/120);maxSlip=Math.max(maxSlip,c.slip);}
+  for(let i=0;i<90;i++)stepRace(r,neutral,1/120);
+  assert(maxSlip>20);assert(c.driftTotal>.25);assert(c.boost>0);assert(r.skids.length>0);
+});
+test('drafting builds reserve only behind a nearby aligned driver',()=>{
+  const r=makeRace(createTrack());r.state='racing';r.cars=r.cars.slice(0,2);
+  for(const [i,c] of r.cars.entries()){const p=atDistance(r.track,100+i*45);Object.assign(c,{x:p.x,y:p.y,angle:p.angle,s:p.s,unwrapped:p.s,progress:p.s,vx:Math.cos(p.angle)*130,vy:Math.sin(p.angle)*130,boost:0});}
+  stepRace(r,{...neutral,gas:true},1/120);assert(r.player.drafting);assert(r.player.boost>0);
+});
+test('fixed-step simulation is byte-reproducible',()=>{
+  const a=makeRace(createTrack()),b=makeRace(createTrack());
+  for(let i=0;i<2000;i++){const input={...neutral,gas:true,steer:Math.sin(i*.02)*.2,slide:i%200<60,boost:i%130<20};stepRace(a,input,1/120);stepRace(b,input,1/120);}
+  assert.equal(JSON.stringify(a),JSON.stringify(b));
+});
 console.log(`${passed} regression tests passed`);

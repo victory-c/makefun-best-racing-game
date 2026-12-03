@@ -38,13 +38,15 @@ export function atDistance(track,d,lane=0) {
   return {x:a.x+(b.x-a.x)*t-Math.sin(angle)*lane,y:a.y+(b.y-a.y)*t+Math.cos(angle)*lane,angle,s};
 }
 export function nearest(track,x,y) {
-  let best=Infinity,result;
+  let best=Infinity,bestIndex=0,bestT=0,bestX=0,bestY=0;
   const p=track.samples;
   for(let i=0;i<p.length;i++) {
     const a=p[i],b=p[(i+1)%p.length],dx=b.x-a.x,dy=b.y-a.y;
     const t=clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy),0,1);
     const px=a.x+t*dx,py=a.y+t*dy,ds=(x-px)**2+(y-py)**2;
-    if(ds<best) {best=ds;result={x:px,y:py,s:a.s+t*((i===p.length-1?track.length:b.s)-a.s),angle:Math.atan2(dy,dx),distance:Math.sqrt(ds),side:Math.sign(dx*(y-py)-dy*(x-px))};}
+    if(ds<best){best=ds;bestIndex=i;bestT=t;bestX=px;bestY=py;}
   }
-  return result;
+  // Only the winning segment needs an allocation, square root and angle calculation.
+  const a=p[bestIndex],b=p[(bestIndex+1)%p.length],dx=b.x-a.x,dy=b.y-a.y;
+  return {x:bestX,y:bestY,s:a.s+bestT*((bestIndex===p.length-1?track.length:b.s)-a.s),angle:Math.atan2(dy,dx),distance:Math.sqrt(best),side:Math.sign(dx*(y-bestY)-dy*(x-bestX))};
 }

@@ -32,11 +32,15 @@ npx playwright install chromium
 PORT=8173 node serve.ts
 # In another terminal:
 node tests/browser.mjs
+node tests/performance.mjs
+# Optional exact sandbox reproduction (Docker, cached Node 22 image, sudo):
+python3 tests/sandbox.py
 # Deterministic grader entrypoint; no npm install needed:
 MAKEFUN_OUTPUT_DIR=output node main.ts
+node tests/artifact.mjs output
 ```
 
-The browser regression drives real keyboard events through a complete three-lap race, exercises menus, pause, sound, car/circuit switching and recovery, checks for JavaScript errors and external requests, and captures the four unedited screenshots. PLAYWRIGHT_MODULE and GAME_URL may point to an existing development installation/server. The screenshot cover is 01-saltworks-race.jpg.
+The browser regression drives real keyboard events through complete three-lap races on both circuits, exercises handbrake, boost, menus, pause, sound, car/circuit switching, recovery, personal records and resizing, checks for JavaScript errors and external requests, and captures the four unedited screenshots. PLAYWRIGHT_MODULE and GAME_URL may point to an existing development installation/server. The screenshot cover is 01-saltworks-race.jpg. The 15 physics regressions also cover all six circuit/car combinations, checkpoint integrity, countdown, reverse, braking, reset, drifting, drafting, and deterministic simulation.
 
 main.ts resolves all inputs relative to itself, works from an unrelated working directory and a read-only repository, and writes only under MAKEFUN_OUTPUT_DIR (default /output). It copies game/ and screenshots/ and creates the canonical dossier using the competition's unchanged vendor/makefun-game.ts. Node 22.18+; standard library only. There is no local scoring engine in this kit: the server judges entries. The transcript checks require the recorded session bundle.
 

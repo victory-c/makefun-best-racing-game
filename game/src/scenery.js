@@ -71,5 +71,8 @@ export function paintScenery(track) {
   text(c,'S A L T   /   W O R K S',490,588,13,'#d9d4ad99','center');text(c,'EVAPORATION ZONE 04',418,420,7,'#53786e','center');
   // Start gantry stands beside, not across, the visible checkered line.
   const g=atDistance(track,0,-track.width-15);c.save();c.translate(g.x,g.y);c.rotate(start.angle+Math.PI);c.fillStyle='#11383d';c.fillRect(-70,-11,140,23);text(c,'S A L T S H I F T',0,5,12,'#f4c684','center');c.restore();
+  if(track.night){c.fillStyle='#0d1c4666';c.fillRect(0,0,1280,800);}
+  const vignette=c.createRadialGradient(640,380,260,640,400,820);
+  vignette.addColorStop(0,'#041c2000');vignette.addColorStop(1,'#031c2855');c.fillStyle=vignette;c.fillRect(0,0,1280,800);
   return canvas;
 }

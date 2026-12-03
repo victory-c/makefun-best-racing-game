@@ -2,6 +2,19 @@
 // Layered miniature motorsport rendering: suspension shadows, tire smoke and blue-hour lighting.
 import {paintScenery,line,text} from './scenery.js';
 import {atDistance} from './track.js';
+function paintSkids(ctx,skids,center=null){
+  // Batch tire marks into three fading paths instead of thousands of canvas state changes.
+  const visible=center?skids.filter(s=>Math.abs(s.x-center.x)<110&&Math.abs(s.y-center.y)<110):skids;
+  ctx.lineWidth=2;
+  for(let bucket=0;bucket<3;bucket++){
+    ctx.beginPath();
+    for(const s of visible)if(Math.min(2,Math.floor(s.life/2.34))===bucket){
+      const dx=Math.cos(s.angle)*3,dy=Math.sin(s.angle)*3;
+      ctx.moveTo(s.x-dx,s.y-dy);ctx.lineTo(s.x+dx,s.y+dy);
+    }
+    ctx.strokeStyle=['#15272c12','#15272c28','#15272c44'][bucket];ctx.stroke();
+  }
+}
 export class Renderer {
   constructor(canvas,track){this.canvas=canvas;this.ctx=canvas.getContext('2d',{alpha:false});this.setTrack(track);}
   setTrack(track){this.track=track;this.background=paintScenery(track);}
@@ -33,14 +46,14 @@ export class Renderer {
   }
   cockpit(race,time) {
     const ctx=this.ctx,p=race.player,x=350,y=366,w=270,h=151;
-    ctx.save();ctx.shadowColor='#041c2870';ctx.shadowBlur=18;ctx.fillStyle='#102e34';ctx.fillRect(x-4,y-22,w+8,h+45);ctx.shadowBlur=0;
+    ctx.save();ctx.fillStyle='#041c2855';ctx.fillRect(x+3,y-15,w+8,h+45);ctx.fillStyle='#102e34';ctx.fillRect(x-4,y-22,w+8,h+45);
     ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
     ctx.translate(x+w/2,y+h*.62);ctx.scale(2.35,2.35);ctx.rotate(-p.angle-Math.PI/2);ctx.translate(-p.x,-p.y);
     ctx.drawImage(this.background,0,0);
-    if(this.track.night){ctx.fillStyle='#0d1c4666';ctx.fillRect(0,0,1280,800);}
-    for(const s of race.skids){ctx.globalAlpha=Math.min(.24,s.life*.1);ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle);ctx.fillStyle='#15272c';ctx.fillRect(-3,-1,6,2);ctx.restore();}ctx.globalAlpha=1;
+
+    paintSkids(ctx,race.skids,p);
     for(const car of race.cars)if(Math.hypot(car.x-p.x,car.y-p.y)<125)this.car(car,time,false);
-    for(const v of race.particles){ctx.globalAlpha=v.life/v.max*.5;ctx.fillStyle=v.color;ctx.beginPath();ctx.arc(v.x,v.y,v.size*(2-v.life/v.max),0,7);ctx.fill();}ctx.globalAlpha=1;
+    for(const v of race.particles)if(Math.abs(v.x-p.x)<110&&Math.abs(v.y-p.y)<110){ctx.globalAlpha=v.life/v.max*.5;ctx.fillStyle=v.color;ctx.beginPath();ctx.arc(v.x,v.y,v.size*(2-v.life/v.max),0,7);ctx.fill();}ctx.globalAlpha=1;
     ctx.restore();ctx.strokeStyle='#96b29b66';ctx.lineWidth=1;ctx.strokeRect(x-.5,y-.5,w+1,h+1);
     text(ctx,'● LIVE / DRIVER 07',x+6,y-7,9,'#edc58c');text(ctx,p.spec.name,x+w-6,y-7,9,'#a7c1b7','right');
     text(ctx,p.boosting?'BOOST ENGAGED':p.drift>.2?'REAR TIRES / SLIDING':p.drafting?'SLIPSTREAM / CHARGING':'TIRES / GRIP',x+6,y+h+14,8,'#b8cbb9');
@@ -50,8 +63,8 @@ export class Renderer {
     const c=this.ctx;c.save();
     const shake=race.shake;c.translate(Math.sin(time*127)*shake,Math.cos(time*103)*shake);
     c.drawImage(this.background,0,0);
-    if(this.track.night){c.fillStyle='#0d1c4666';c.fillRect(0,0,1280,800);}
-    for(const s of race.skids){c.globalAlpha=Math.min(.3,s.life*.1);c.save();c.translate(s.x,s.y);c.rotate(s.angle);c.fillStyle='#15272c';c.fillRect(-3,-1,6,2);c.restore();}c.globalAlpha=1;
+
+    paintSkids(c,race.skids);
     for(const p of race.particles){c.globalAlpha=p.life/p.max*.5;c.fillStyle=p.color;c.beginPath();c.arc(p.x,p.y,p.size*(2-p.life/p.max),0,7);c.fill();}c.globalAlpha=1;
     // The fixed, whole-course view keeps all rivals, shortcuts and the finish leg legible.
     for(const car of [...race.cars].sort((a,b)=>a.y-b.y))this.car(car,time,car.id===0&&!menu);
@@ -60,7 +73,7 @@ export class Renderer {
     // Sea glints subtly animate without obscuring the circuit.
     for(let i=0;i<12;i++){const x=20+i*103,y=760+Math.sin(i*4+time*.4)*6;c.globalAlpha=.15+.1*Math.sin(time+i);line(c,[[x,y],[x+12,y]],'#c9dbbd',1);}c.globalAlpha=1;
     if(race.flash>0){c.fillStyle=`rgba(242,171,95,${race.flash*.7})`;c.fillRect(0,0,1280,800);}
-    const v=c.createRadialGradient(640,380,260,640,400,820);v.addColorStop(0,'#041c2000');v.addColorStop(1,'#031c2855');c.fillStyle=v;c.fillRect(0,0,1280,800);
+
     c.restore();
     if(!menu)this.cockpit(race,time);
   }
