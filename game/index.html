@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102d35"><meta name="description" content="Saltshift: original coastal circuit racing. Brake, slide, harvest boost, and race five rivals across the saltworks.">
+<title>SALTSHIFT — Coastal racing club</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23102d35'/%3E%3Cpath d='M27 8H15L10 22h14l-4 10h7l6-17H19l3-7' fill='%23f6be65'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+<canvas id="race" width="1280" height="800" aria-label="Saltshift coastal racing circuit"></canvas>
+<header><div class="brand">SALT<span>SHIFT</span><small>COASTAL RACING CLUB / EST. 2026</small></div><div id="event">01 / THE SALTWORKS <small>3 LAPS · 6 DRIVERS · DRY ASPHALT</small></div><button id="sound" aria-label="Toggle audio">SOUND OFF</button><button id="pause" aria-label="Pause race">Ⅱ</button></header>
+<section id="telemetry" class="hidden" aria-label="Live race telemetry"><div><small>POSITION</small><strong id="position">6<span>/6</span></strong></div><div><small>LAP</small><strong id="lap">1<span>/3</span></strong></div><div><small>RACE TIME</small><strong id="timer">00:00.00</strong></div><div class="split"><small>BEST LAP</small><strong id="best">—</strong></div></section>
+<div id="announcement" aria-live="polite"></div>
+<div id="drift"></div>
+<div id="speedbox" class="hidden"><strong id="speed">000</strong><span>KM/H</span><div class="boost-label">SLIPSTREAM / BOOST <kbd>SHIFT</kbd></div><div class="meter"><i id="boost"></i></div></div>
+<div id="raceboard" class="hidden"></div>
+<section id="menu" class="panel">
+<div class="eyebrow">THE TIDE IS OUT. THE GRID IS OPEN.</div><h1>CHASE THE<br><em>COASTLINE.</em></h1>
+<p>Six drivers. Three laps. No room for hesitation.<br>Turn a clean slide into your next burst of speed.</p>
+<div class="choices"><button class="selected" data-track="0"><b>01</b> THE SALTWORKS<small>Flowing coastal sprint / daylight</small></button><button data-track="1"><b>02</b> LOW TIDE<small>Tight technical loop / blue hour</small></button></div>
+<div class="cars"><button class="selected" data-car="0">KESTREL <small>BALANCED</small></button><button data-car="1">NEEDLE <small>GRIP / AGILITY</small></button><button data-car="2">BARGE <small>POWER / DRIFT</small></button></div>
+<button id="start" class="primary">TAKE THE GRID <span>↗</span></button>
+<div class="keys"><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> DRIVE &nbsp; <kbd>SPACE</kbd> SLIDE &nbsp; <kbd>SHIFT</kbd> BOOST</div>
+<small class="menu-note">Brake before the bend. Release the slide to recharge boost.</small>
+</section>
+<section id="results" class="panel hidden" aria-live="polite"></section>
+<section id="paused" class="panel hidden"><div class="eyebrow">ENGINE IDLING</div><h1>TAKE A<br><em>BREATHER.</em></h1><p>Escape or P to return to the race.</p><button id="resume" class="primary">BACK TO THE COAST ↗</button><button id="quit" class="secondary">RETURN TO GARAGE</button></section>
+<footer><span id="course-label">THE SALTWORKS <i>●</i> 18:42 / COASTAL ROUTE 01</span><span id="hint">WASD / ARROWS · SPACE SLIDE · SHIFT BOOST · R RESET · P PAUSE</span></footer>
+</main>
+<script type="module" src="src/main.js"></script>
+</body></html>
