@@ -43,8 +43,9 @@ export function paintScenery(track) {
   }
   ribbon(c,track,track.width*2-5,'#303d3d');ribbon(c,track,track.width*2-10,'#354344');
   // Asphalt aggregate follows a clipped road mask.
-  const mask=document.createElement('canvas');mask.width=1280;mask.height=800;const m=mask.getContext('2d');ribbon(m,track,track.width*2-12,'#fff');m.globalCompositeOperation='source-in';
-  for(let i=0;i<13000;i++){m.fillStyle=i%2?'#c4c1aa10':'#001c2118';m.fillRect(rand()*1280,rand()*800,1.5,1);}c.drawImage(mask,0,0);
+  const mask=document.createElement('canvas');mask.width=1280;mask.height=800;const m=mask.getContext('2d');
+  for(let i=0;i<13000;i++){m.fillStyle=i%2?'#c4c1aa10':'#001c2118';m.fillRect(rand()*1280,rand()*800,1.5,1);}
+  m.globalCompositeOperation='destination-in';ribbon(m,track,track.width*2-12,'#fff');c.drawImage(mask,0,0);
   c.setLineDash([12,23]);ribbon(c,track,1,'#bec4a63a');c.setLineDash([]);
   // Road direction stencils and braking boards, not a racing line assist.
   for(let s=200;s<track.length;s+=330) {

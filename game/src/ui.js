@@ -12,7 +12,7 @@ export function updateHUD(race){
   $('boost').style.width=`${p.boost*100}%`;
   $('raceboard').innerHTML='<small>RUNNING ORDER / 06</small>'+rank.map((c,i)=>`<div class="${c.id===0?'you':''}"><span>${i+1} &nbsp; ${c.name}</span><small>${c.finished?'FIN':c.id===0?'07':String(11+c.id)}</small></div>`).join('');
   $('announcement').textContent=race.state==='countdown'?(race.countdown>3?'':String(Math.ceil(race.countdown))):race.elapsed<.9?'GO':race.messageTime>0&&race.message.includes('LAP')?race.message:'';
-  $('drift').textContent=p.drift>.2?`SLIDING ${p.drift.toFixed(1)}s / +${Math.round(p.driftBank*100)} BOOST`:race.messageTime>0&&!race.message.includes('LAP')?race.message:'';
+  $('drift').textContent=p.drift>.2?`SLIDING ${p.drift.toFixed(1)}s / +${Math.round(p.driftBank*100)} BOOST`:race.messageTime>0&&!race.message.includes('LAP')?race.message:p.drafting?'SLIPSTREAM / BOOST CHARGING':'';
 }
 export function showResults(race,onAgain,onGarage){
   const rank=standings(race),place=rank.indexOf(race.player)+1;

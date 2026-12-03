@@ -38,6 +38,12 @@ function vehicleStep(race,c,input,dt) {
   const steering=c.steer*spec.turn*clamp(Math.abs(forward)/80,0,1)/(1+Math.abs(forward)/240);
   c.angle+=steering*dt*(forward<0?-1:1)*(slipMode?1.28:1);
   c.boosting=!!(input.boost&&c.boost>.01&&input.gas&&!c.offroad&&forward>30);
+  c.drafting=false;
+  if(forward>85&&!c.offroad&&!c.boosting)for(const rival of race.cars){
+    if(rival===c||rival.finished)continue;
+    const dx=rival.x-c.x,dy=rival.y-c.y,ahead=dx*Math.cos(c.angle)+dy*Math.sin(c.angle),across=-dx*Math.sin(c.angle)+dy*Math.cos(c.angle);
+    if(ahead>22&&ahead<100&&Math.abs(across)<16&&Math.abs(angleDiff(rival.angle,c.angle))<.45){c.drafting=true;c.boost=clamp(c.boost+dt*.045,0,1);break;}
+  }
   let force=input.gas?spec.accel:0;
   if(input.brake) force-=forward>8?210:70;
   if(c.boosting) {force+=125;c.boost=Math.max(0,c.boost-dt*.27);}
@@ -93,7 +99,7 @@ export function stepRace(race,input,dt) {
     if(d<r&&d>.001) {
       const nx=dx/d,ny=dy/d,overlap=(r-d)/2;a.x-=nx*overlap;a.y-=ny*overlap;b.x+=nx*overlap;b.y+=ny*overlap;
       const impulse=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
-      if(impulse>0){a.vx-=nx*impulse*.6;a.vy-=ny*impulse*.6;b.vx+=nx*impulse*.6;b.vy+=ny*impulse*.6;if(i===0){race.shake=2;a.collisions++;}}
+      if(impulse>0){a.vx-=nx*impulse*.6;a.vy-=ny*impulse*.6;b.vx+=nx*impulse*.6;b.vy+=ny*impulse*.6;if(a.id===0&&impulse>25){race.shake=2;a.collisions++;}}
     }
   }
   for(const p of race.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}race.particles=race.particles.filter(p=>p.life>0).slice(-350);

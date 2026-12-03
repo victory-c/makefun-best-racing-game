@@ -9,7 +9,8 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const browser=await chromium.launch({headless:true});
 const page=await browser.newPage({viewport:{width:1280,height:800},deviceScaleFactor:1});
 const errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
-await page.clock.install();await page.goto(process.env.GAME_URL||'http://127.0.0.1:8080');await page.clock.runFor(300);
+const gameURL=process.env.GAME_URL||'http://127.0.0.1:8173';
+await page.clock.install();await page.goto(gameURL);await page.clock.runFor(300);
 mkdirSync('screenshots',{recursive:true});
 await page.screenshot({path:'screenshots/03-garage.jpg',type:'jpeg',quality:84});
 assert.equal(await page.title(),'SALTSHIFT — Coastal racing club');
@@ -50,6 +51,6 @@ await page.screenshot({path:'screenshots/02-low-tide-race.jpg',type:'jpeg',quali
 await page.keyboard.press('KeyR');await page.clock.runFor(20);
 assert.equal(await page.evaluate(()=>saltshift.trackIndex),1);assert.equal(await page.evaluate(()=>saltshift.carIndex),1);
 console.log('BLUE HOUR',await page.evaluate(()=>({time:saltshift.race.elapsed,lap:saltshift.race.player.lap,progress:saltshift.race.player.progress})));
-assert.deepEqual(errors,[]);assert(requests.every(url=>url.startsWith('http://127.0.0.1:8080/')||url.startsWith('data:')));
+assert.deepEqual(errors,[]);assert(requests.every(url=>url.startsWith(gameURL+'/')||url.startsWith('data:')));
 console.log('PASS browser: menus, sound, countdown, pause, keyboard driving, three laps, results, track/car switching, reset, no errors, no external requests.');
 await browser.close();

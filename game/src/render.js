@@ -15,6 +15,12 @@ export class Renderer {
     ctx.fillStyle='#ffffff45';ctx.fillRect(-l/2+3,-w/2+1,l-7,2);
     ctx.fillStyle='#102d37';ctx.beginPath();ctx.roundRect(-l*.24,-w*.35,l*.46,w*.70,2);ctx.fill();
     ctx.fillStyle='#7eaaa8';ctx.fillRect(l*.08,-w*.30,l*.12,w*.6);ctx.fillStyle=c.color;ctx.fillRect(-l*.15,-w*.28,l*.20,w*.56);
+    if(c.spec.name==='NEEDLE'){
+      ctx.fillStyle='#183940';ctx.beginPath();ctx.moveTo(l*.21,-w*.33);ctx.lineTo(l*.44,0);ctx.lineTo(l*.21,w*.33);ctx.closePath();ctx.fill();
+    }else if(c.spec.name==='BARGE'){
+      ctx.strokeStyle='#294b43';ctx.lineWidth=1;for(let x=-10;x<0;x+=3)line(ctx,[[x,-w*.3],[x,w*.3]],'#294b43',1);
+      ctx.fillStyle='#253f3d';ctx.fillRect(l*.22,-w*.35,3,w*.7);
+    }
     ctx.fillStyle='#e9eed3';ctx.fillRect(l/2-3,-w/2+2,3,3);ctx.fillRect(l/2-3,w/2-5,3,3);
     ctx.fillStyle='#db6f5d';ctx.fillRect(-l/2,-w/2+2,2,3);ctx.fillRect(-l/2,w/2-5,2,3);
     ctx.fillStyle='#173137';ctx.fillRect(-l/2+1,-w/2-1,3,w+2);
@@ -24,6 +30,21 @@ export class Renderer {
       ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.angle);const g=ctx.createLinearGradient(8,0,105,0);g.addColorStop(0,'#f6e8a51f');g.addColorStop(1,'#e8ecb100');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(10,-6);ctx.lineTo(105,-30);ctx.lineTo(105,30);ctx.lineTo(10,6);ctx.fill();ctx.restore();
     }
     if(player){ctx.fillStyle='#ffcf86';ctx.beginPath();ctx.moveTo(c.x,c.y-24);ctx.lineTo(c.x-4,c.y-30);ctx.lineTo(c.x+4,c.y-30);ctx.closePath();ctx.fill();text(ctx,'YOU',c.x,c.y-35,8,'#fff1c8','center');}
+  }
+  cockpit(race,time) {
+    const ctx=this.ctx,p=race.player,x=350,y=366,w=270,h=151;
+    ctx.save();ctx.shadowColor='#041c2870';ctx.shadowBlur=18;ctx.fillStyle='#102e34';ctx.fillRect(x-4,y-22,w+8,h+45);ctx.shadowBlur=0;
+    ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+    ctx.translate(x+w/2,y+h*.62);ctx.scale(2.35,2.35);ctx.rotate(-p.angle-Math.PI/2);ctx.translate(-p.x,-p.y);
+    ctx.drawImage(this.background,0,0);
+    if(this.track.night){ctx.fillStyle='#0d1c4666';ctx.fillRect(0,0,1280,800);}
+    for(const s of race.skids){ctx.globalAlpha=Math.min(.24,s.life*.1);ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle);ctx.fillStyle='#15272c';ctx.fillRect(-3,-1,6,2);ctx.restore();}ctx.globalAlpha=1;
+    for(const car of race.cars)if(Math.hypot(car.x-p.x,car.y-p.y)<125)this.car(car,time,false);
+    for(const v of race.particles){ctx.globalAlpha=v.life/v.max*.5;ctx.fillStyle=v.color;ctx.beginPath();ctx.arc(v.x,v.y,v.size*(2-v.life/v.max),0,7);ctx.fill();}ctx.globalAlpha=1;
+    ctx.restore();ctx.strokeStyle='#96b29b66';ctx.lineWidth=1;ctx.strokeRect(x-.5,y-.5,w+1,h+1);
+    text(ctx,'● LIVE / DRIVER 07',x+6,y-7,9,'#edc58c');text(ctx,p.spec.name,x+w-6,y-7,9,'#a7c1b7','right');
+    text(ctx,p.boosting?'BOOST ENGAGED':p.drift>.2?'REAR TIRES / SLIDING':p.drafting?'SLIPSTREAM / CHARGING':'TIRES / GRIP',x+6,y+h+14,8,'#b8cbb9');
+    text(ctx,Math.round(Math.hypot(p.vx,p.vy)*1.15)+' KM/H',x+w-6,y+h+14,8,'#edc58c','right');ctx.restore();
   }
   draw(race,time,menu=false) {
     const c=this.ctx;c.save();
@@ -41,5 +62,6 @@ export class Renderer {
     if(race.flash>0){c.fillStyle=`rgba(242,171,95,${race.flash*.7})`;c.fillRect(0,0,1280,800);}
     const v=c.createRadialGradient(640,380,260,640,400,820);v.addColorStop(0,'#041c2000');v.addColorStop(1,'#031c2855');c.fillStyle=v;c.fillRect(0,0,1280,800);
     c.restore();
+    if(!menu)this.cockpit(race,time);
   }
 }

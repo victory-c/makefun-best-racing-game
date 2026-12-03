@@ -6,7 +6,7 @@ export class RaceAudio {
     if(this.ctx){this.ctx.resume();return;}
     const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
     this.ctx=new Audio();const c=this.ctx;
-    this.master=c.createGain();this.master.gain.value=.12;this.master.connect(c.destination);
+    this.master=c.createGain();this.master.gain.value=this.enabled?.12:0;this.master.connect(c.destination);
     this.motor=c.createOscillator();this.motor.type='sawtooth';this.motor.frequency.value=45;
     this.filter=c.createBiquadFilter();this.filter.type='lowpass';this.filter.frequency.value=650;
     this.motorGain=c.createGain();this.motorGain.gain.value=0;
