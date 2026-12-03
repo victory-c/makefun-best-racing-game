@@ -40,5 +40,5 @@ for(const p of shots){
 }
 const caps={text_max_bytes:163840,screenshots:{max:4,max_bytes:262144},game_max_files:993,game_max_bytes:50331648,game_path_max_bytes:1000};
 const rebuilt=buildDossier(root,caps),actual=readFileSync(path.join(root,'dossier.json'));
-assert(Buffer.byteLength(rebuilt)<=1572864);assert.equal(actual.toString(),rebuilt.toString());
+assert(Buffer.byteLength(rebuilt)<=1572864);assert(actual.equals(Buffer.from(rebuilt)),'canonical dossier bytes differ');
 console.log('PASS artifact caps, references, JavaScript parsing, screenshots, canonical dossier equality');
